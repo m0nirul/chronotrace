@@ -1,49 +1,48 @@
-import datetime
-from collections import defaultdict
+from typing import List, Dict, Any
 
-def generate_ascii_timeline(events):
+def generate_ascii_timeline(events: List[Dict[str, Any]], width: int = 80) -> str:
     """
-    Generates an ASCII timeline of code execution events, taking into account overlapping events.
-    events: List of dicts: {name, start, end}
+    Generates an interactive ASCII timeline from a list of events.
+    
+    Args:
+        events (List[Dict[str, Any]]): A list of event dictionaries. Each event should contain at least 'start', 'end', and 'label' keys.
+        width (int, optional): Width of the timeline in characters. Defaults to 80.
+    
+    Returns:
+        str: ASCII timeline string.
     """
-    # Find span of timeline
+    # Calculate the min/max time
+    min_time = min(event['start'] for event in events)
+    max_time = max(event['end'] for event in events)
+    duration = max_time - min_time or 1
+    timeline = []
+    for event in events:
+        start_pos = int((event['start'] - min_time) / duration * (width - 1))
+        end_pos = int((event['end'] - min_time) / duration * (width - 1))
+        line = [' '] * width
+        for i in range(start_pos, end_pos + 1):
+            line[i] = '='
+        label = event.get('label', '')
+        line = ''.join(line)
+        timeline.append(f"{line} {label}")
+    return '\n'.join(timeline)
+
+def timeline_summary(events: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    Aggregates timeline events and provides a summary of execution.
+
+    Args:
+        events (List[Dict[str, Any]]): List of event dictionaries.
+
+    Returns:
+        Dict[str, Any]: Summary including duration and event count.
+    """
     if not events:
-        return "No events to display."
-    min_time = min(e['start'] for e in events)
-    max_time = max(e['end'] for e in events)
-    duration = (max_time - min_time).total_seconds()
-    if duration == 0:
-        duration = 1  # Prevent division by zero
-
-    # Assign rows for overlapping events
-    layered_events = []  # List of lists, each row is list of events
-    for event in sorted(events, key=lambda e: e['start']):
-        placed = False
-        for row in layered_events:
-            if all(e['end'] <= event['start'] or e['start'] >= event['end'] for e in row):
-                row.append(event)
-                placed = True
-                break
-        if not placed:
-            layered_events.append([event])
-
-    term_width = 80
-    timeline_str = ""
-    time_scale = term_width / duration
-    for row in layered_events:
-        row_str = [' '] * term_width
-        for event in row:
-            start_pos = int((event['start'] - min_time).total_seconds() * time_scale)
-            end_pos = int((event['end'] - min_time).total_seconds() * time_scale)
-            end_pos = max(start_pos + 1, end_pos) # ensure visible bar
-            label = event['name']
-            bar_length = end_pos - start_pos
-            bar = label[:bar_length].ljust(bar_length, '=')
-            for i in range(start_pos, min(end_pos, term_width)):
-                row_str[i] = bar[i - start_pos]
-        timeline_str += ''.join(row_str) + '\n'
-    # Add legend
-    timeline_str += f"Start: {min_time}    End: {max_time}\n"
-    return timeline_str
-
-# Example usage and tests omitted for brevity
+        return {"duration": 0, "count": 0}
+    min_start = min(event['start'] for event in events)
+    max_end = max(event['end'] for event in events)
+    count = len(events)
+    return {
+        "duration": max_end - min_start,
+        "count": count
+    }
