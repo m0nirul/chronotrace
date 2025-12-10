@@ -1,23 +1,16 @@
-from .renderer import TimelineRenderer
+from .ascii_renderer import ASCIITimelineRenderer
 
 class Timeline:
-    def __init__(self, events):
-        self.events = events
+    def __init__(self):
+        self.events = []
+        self.renderer = ASCIITimelineRenderer()
 
-    def get_timeline_data(self):
-        """
-        Prepares data for visualization; returns list of event dicts.
-        """
-        return [
-            {
-                'start': event['start'],
-                'end': event['end'],
-                'function': event['function'],
-                'cpu': event['cpu']
-            }
-            for event in self.events
-        ]
+    def add_event(self, name, start, end):
+        self.events.append({
+            'name': name,
+            'start': start,
+            'end': end
+        })
 
-    def render(self, highlight=None):
-        renderer = TimelineRenderer(self.get_timeline_data())
-        return renderer.render(highlight=highlight)
+    def render_ascii(self):
+        return self.renderer.render(self.events)

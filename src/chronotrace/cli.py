@@ -1,33 +1,22 @@
-import sys
 import argparse
 from .timeline import Timeline
-from .profiler import Profiler
-from .comparator import TimelineComparator
+
 
 def main():
-    parser = argparse.ArgumentParser(description="ChronoTrace CLI Tool")
-    subparsers = parser.add_subparsers(dest="command")
-
-    # Timeline visualization
-    timeline_parser = subparsers.add_parser("timeline", help="Visualize a profiling run timeline")
-    timeline_parser.add_argument("profile", help="Path to profiler data file")
-
-    # Comparative analysis
-    compare_parser = subparsers.add_parser("compare", help="Compare multiple profiling runs")
-    compare_parser.add_argument("profiles", nargs='+', help="List of profiler data files to compare")
-    compare_parser.add_argument("--labels", nargs='+', help="Optional labels for each run")
-
+    parser = argparse.ArgumentParser(description="Chronotrace - interactive timeline visualizer")
+    parser.add_argument('--demo', action='store_true', help='Render a demo timeline')
     args = parser.parse_args()
 
-    if args.command == "timeline":
-        timeline = Timeline.load(args.profile)
+    if args.demo:
+        timeline = Timeline()
+        # Simulated demo events
+        timeline.add_event('load_data', 0.0, 0.1)
+        timeline.add_event('preprocess', 0.12, 0.6)
+        timeline.add_event('train', 0.61, 2.3)
+        timeline.add_event('evaluate', 2.32, 2.86)
         print(timeline.render_ascii())
-    elif args.command == "compare":
-        timelines = [Timeline.load(p) for p in args.profiles]
-        comparator = TimelineComparator(timelines, args.labels)
-        print(comparator.generate_comparative_report())
     else:
-        parser.print_help()
+        print("Use --demo to see an example timeline.")
 
 if __name__ == "__main__":
     main()
